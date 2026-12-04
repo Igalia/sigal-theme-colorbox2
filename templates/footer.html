@@ -1,0 +1,18 @@
+{% set feeds = 'sigal.plugins.feeds' in settings.plugins and (settings.rss_feed or settings.atom_feed) %}
+{% if album.author or feeds %}
+<footer>
+  <p>
+    {% if album.author %}
+      <span>&copy; {{ album.author }}</span>
+    {% endif %}
+    {% if feeds %}
+      {% if settings.rss_feed %}
+        <span><a href="{{ settings.rss_feed.feed_url }}">RSS Feed</a></span>
+      {% endif %}
+      {% if settings.atom_feed %}
+        <span><a href="{{ settings.atom_feed.feed_url }}">Atom Feed</a></span>
+      {% endif %}
+    {% endif %}
+  </p>
+</footer>
+{% endif %}
