@@ -89,3 +89,136 @@ header h1 a {
     width: 172px;
   }
 }
+
+#player {
+  --line: #e2e2e4;
+  --line-strong: #c9c9cd;
+  --surface: #f6f6f7;
+  --text: #222;
+  --muted: #6b6c72;
+  --accent: #2f5bd3;
+  --mono: ui-monospace, "SFMono-Regular", Menlo, monospace;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  text-align: left;
+  color: var(--text);
+}
+#player [hidden] { display: none !important; }
+#player .stage {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #000;
+  border-radius: 10px;
+  overflow: hidden;
+}
+#player video { display: block; width: 100%; height: 100%; background: #000; }
+#player video::cue {
+  background: rgba(0, 0, 0, 0.78);
+  color: #fff;
+  line-height: 1.4;
+}
+#player .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+#player .toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  margin: 0;
+  padding: 0 18px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: normal;
+  text-transform: none;
+  line-height: 1;
+  cursor: pointer;
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--line-strong);
+}
+#player .toggle[aria-pressed="true"] { background: var(--text); color: #fff; border-color: var(--text); }
+#player .toggle:focus-visible, #player .file:focus-visible, #player .ts:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+#player section {
+  border-top: 1px solid var(--line);
+  padding-top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+#player h2 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+#player .files {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 10px;
+}
+#player .files li { margin: 0; }
+#player .file {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  text-decoration: none;
+  color: var(--text);
+  background: var(--surface);
+}
+#player .file:hover { border-color: var(--line-strong); }
+#player .file .ext { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+#player .provenance { font-size: 13px; color: var(--muted); }
+#player .turns { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+#player .turn { margin: 0; display: flex; flex-direction: column; }
+#player .para {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: 4px 12px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+#player .para.current { background: var(--surface); box-shadow: inset 2px 0 0 var(--accent); }
+#player .ts {
+  height: auto;
+  margin: 0;
+  padding: 2px 0;
+  font: 13px var(--mono);
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  cursor: pointer;
+  text-align: left;
+  align-self: start;
+  line-height: inherit;
+}
+#player .ts:hover { color: var(--accent); }
+#player .body { min-width: 0; }
+#player .who { font-weight: 600; margin-right: 6px; }
+#player .tag {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  margin-left: 6px;
+}
+@media only screen and (max-width: 560px) {
+  #player .para { grid-template-columns: 1fr; }
+}
