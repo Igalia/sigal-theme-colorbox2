@@ -262,3 +262,45 @@ header h1 a {
 @media only screen and (min-width: 768px) and (max-width: 959px) {
   .media-page #main { margin-left: 212px; }
 }
+
+.video-menu { margin-bottom: 20px; }
+.video-menu summary {
+  margin-bottom: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #6b6c72;
+  cursor: pointer;
+}
+.video-menu summary .count { margin-left: 4px; font-weight: 400; }
+.video-menu summary:focus-visible { outline: 2px solid #2f5bd3; outline-offset: 2px; }
+.video-menu ul {
+  position: relative;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 50vh;
+  overflow-y: auto;
+}
+.video-menu li { margin: 0; }
+.video-menu a {
+  display: block;
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: 14px;
+  line-height: 1.35;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.video-menu a:hover { background: #f6f6f7; }
+.video-menu .current a {
+  background: #f6f6f7;
+  box-shadow: inset 2px 0 0 #2f5bd3;
+  font-weight: 600;
+}
+.video-menu a:focus-visible { outline: 2px solid #2f5bd3; outline-offset: -2px; }
+
+@media only screen and (min-width: 767px) {
+  .video-menu ul { max-height: calc(100vh - 290px); }
+}

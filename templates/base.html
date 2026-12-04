@@ -27,6 +27,29 @@
           {{ index_title }}
           {% endif %}
           </a></h1>
+          {% set album_videos = (album.videos if album.videos is defined else [])|list %}
+          {% if album_videos %}
+          <details class="video-menu" open>
+            <summary>Videos <span class="count">{{ album_videos|length }}</span></summary>
+            <ul aria-label="Videos in this album">
+              {% for v in album_videos %}
+              {% set is_current = media is defined and media and media.url == v.url %}
+              <li{% if is_current %} class="current"{% endif %}>
+                <a href="{{ v.url }}{% if 'sigal.plugins.media_page' in settings.plugins %}.html{% endif %}"
+                  {% if is_current %} aria-current="page"{% endif %}>{{ v.title }}</a>
+              </li>
+              {% endfor %}
+            </ul>
+          </details>
+          <script>
+            (function () {
+              var menu = document.currentScript.previousElementSibling;
+              if (window.matchMedia('(max-width: 766px)').matches) menu.open = false;
+              var list = menu.querySelector('ul'), cur = list.querySelector('.current');
+              if (cur) list.scrollTop = cur.offsetTop - list.offsetTop - (list.clientHeight - cur.offsetHeight) / 2;
+            })();
+          </script>
+          {% endif %}
           {% include 'links.html' %}
           {% include 'footer.html' %}
         </div>
