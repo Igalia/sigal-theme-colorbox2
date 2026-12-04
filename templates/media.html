@@ -1,5 +1,6 @@
 {% extends "base.html" %}
-{% block content %}
+{% block body_class %}media-page{% endblock %}
+{% block header %}
   <header>
     {% if album.breadcrumb %}
     <h2>
@@ -11,6 +12,8 @@
     <hr>
     {% endif %}
   </header>
+{% endblock %}
+{% block content %}
 
   {% if media %}
   <div class="thumbnail">

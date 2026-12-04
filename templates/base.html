@@ -14,7 +14,7 @@
     {% block extra_head %}{% endblock extra_head %}
     {% include 'analytics.html' %}
   </head>
-  <body>
+  <body class="{% block body_class %}{% endblock %}">
     {% include 'decrypt.html' %}
     {% include 'gtm.html' %}
     <div class="container">
@@ -27,23 +27,27 @@
           {{ index_title }}
           {% endif %}
           </a></h1>
-	  {% if 'search' in settings.plugins %}
-	  <form action="/search.html" method="get">
-	    <input type="search" id="search-box" name="query">
-	    <input type="submit" value="Search">
-	  </form>
-	  {% endif %}
           {% include 'links.html' %}
           {% include 'footer.html' %}
         </div>
       </div>
       <div id="main" role="main" class="nine columns offset-by-three">
+        {% if 'search' in settings.plugins %}
+        <div class="topbar">
+          <form class="search" action="/search.html" method="get" role="search">
+            <input type="search" id="search-box" name="query" placeholder="Search" aria-label="Search">
+            <input type="submit" value="Search">
+          </form>
+        </div>
+        {% endif %}
+        {% block header %}
         <header>
           {% include 'breadcrumb.html' %}
           {% if album.breadcrumb %}
             <hr>
           {% endif %}
         </header>
+        {% endblock %}
 
         {% block content %}{% endblock %}
 
