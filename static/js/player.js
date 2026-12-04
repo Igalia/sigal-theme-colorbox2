@@ -47,16 +47,20 @@
     return (h ? h + ':' : '') + (h && m < 10 ? '0' : '') + m + ':' + ('0' + s % 60).slice(-2);
   }
 
+  function found(r) {
+    return r.ok && !/text\/html/i.test(r.headers.get('Content-Type') || '');
+  }
+
   function get(url, as) {
     return fetch(url, { cache: 'no-cache' }).then(function (r) {
-      if (!r.ok) throw new Error(r.status);
+      if (!found(r)) throw new Error(r.status);
       return as === 'json' ? r.json() : r.text();
     });
   }
 
   function exists(url) {
     return fetch(url, { method: 'HEAD', cache: 'no-cache' })
-      .then(function (r) { return r.ok; }, function () { return false; });
+      .then(found, function () { return false; });
   }
 
   var ORDER = ['video', 'slides', 'subtitles', 'text', 'data'];
@@ -108,6 +112,7 @@
 
   function loadSubtitles(url) {
     return get(url).then(function (text) {
+      if (text.indexOf('-->') === -1) throw new Error('not subtitles');
       var vtt = /^﻿?WEBVTT/.test(text) ? text : srtToVtt(text);
       var t = document.createElement('track');
       t.kind = 'subtitles';
