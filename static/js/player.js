@@ -2,6 +2,7 @@
   'use strict';
 
   var PREF_KEY = 'recording-player:subtitles';
+  var NAMES_KEY = 'recording-player:speaker-names';
 
   var MIN_TURN_WORDS = 120;
   var MIN_PARAGRAPH_WORDS = 40;
@@ -17,6 +18,10 @@
   var video = $('video');
   var toggle = $('toggle');
   var track = null;
+  var trackEl = null;
+  var vttText = null;
+  var namesToggle = $('names');
+  var namesOn = readNamesPref();
 
   function readPref() {
     try { return localStorage.getItem(PREF_KEY) !== 'off'; } catch (e) { return true; }
@@ -24,6 +29,14 @@
 
   function writePref(on) {
     try { localStorage.setItem(PREF_KEY, on ? 'on' : 'off'); } catch (e) { return; }
+  }
+
+  function readNamesPref() {
+    try { return localStorage.getItem(NAMES_KEY) !== 'off'; } catch (e) { return true; }
+  }
+
+  function writeNamesPref(on) {
+    try { localStorage.setItem(NAMES_KEY, on ? 'on' : 'off'); } catch (e) { return; }
   }
 
   function el(tag, cls, text) {
@@ -47,16 +60,20 @@
     return (h ? h + ':' : '') + (h && m < 10 ? '0' : '') + m + ':' + ('0' + s % 60).slice(-2);
   }
 
+  function found(r) {
+    return r.ok && !/text\/html/i.test(r.headers.get('Content-Type') || '');
+  }
+
   function get(url, as) {
     return fetch(url, { cache: 'no-cache' }).then(function (r) {
-      if (!r.ok) throw new Error(r.status);
+      if (!found(r)) throw new Error(r.status);
       return as === 'json' ? r.json() : r.text();
     });
   }
 
   function exists(url) {
     return fetch(url, { method: 'HEAD', cache: 'no-cache' })
-      .then(function (r) { return r.ok; }, function () { return false; });
+      .then(found, function () { return false; });
   }
 
   var ORDER = ['video', 'slides', 'subtitles', 'text', 'data'];
@@ -95,6 +112,36 @@
     return 'WEBVTT\n\n' + body;
   }
 
+  // The transcript worker starts every cue's text with "Speaker: " (or
+  // "Speaker?: " for a guess); without names, drop it.
+  function withoutNames(vtt) {
+    return vtt.replace(/\r\n?/g, '\n').replace(/(-->[^\n]*\n)[^\n]*?: /g, '$1');
+  }
+
+  function syncNames() {
+    namesToggle.setAttribute('aria-pressed', namesOn ? 'true' : 'false');
+    $('names-label').textContent = namesOn ? 'Names on' : 'Names off';
+  }
+
+  // (Re)builds the <track> from vttText, keeping subtitles on or off as they were.
+  function installTrack() {
+    var reloading = !!trackEl;
+    var on = reloading ? track.mode === 'showing' : readPref();
+    if (reloading) {
+      URL.revokeObjectURL(trackEl.src);
+      trackEl.remove();
+    }
+    var t = document.createElement('track');
+    t.kind = 'subtitles';
+    t.label = 'Transcript';
+    t.src = URL.createObjectURL(new Blob([namesOn ? vttText : withoutNames(vttText)], { type: 'text/vtt' }));
+    video.appendChild(t);
+    trackEl = t;
+    track = t.track;
+    if (!reloading) video.textTracks.addEventListener('change', syncToggle);
+    setSubtitles(on);
+  }
+
   function syncToggle() {
     var on = !!track && track.mode === 'showing';
     toggle.setAttribute('aria-pressed', on ? 'true' : 'false');
@@ -108,15 +155,11 @@
 
   function loadSubtitles(url) {
     return get(url).then(function (text) {
-      var vtt = /^﻿?WEBVTT/.test(text) ? text : srtToVtt(text);
-      var t = document.createElement('track');
-      t.kind = 'subtitles';
-      t.label = 'Transcript';
-      t.src = URL.createObjectURL(new Blob([vtt], { type: 'text/vtt' }));
-      video.appendChild(t);
-      track = t.track;
-      video.textTracks.addEventListener('change', syncToggle);
-      setSubtitles(readPref());
+      if (text.indexOf('-->') === -1) throw new Error('not subtitles');
+      vttText = /^﻿?WEBVTT/.test(text) ? text : srtToVtt(text);
+      installTrack();
+      syncNames();
+      namesToggle.hidden = false;
       $('bar').hidden = false;
       addDownload('subtitles', url);
     });
@@ -126,6 +169,13 @@
     var on = !(track && track.mode === 'showing');
     writePref(on);
     setSubtitles(on);
+  });
+
+  namesToggle.addEventListener('click', function () {
+    namesOn = !namesOn;
+    writeNamesPref(namesOn);
+    syncNames();
+    if (vttText !== null) installTrack();
   });
 
   function breaks(words) {

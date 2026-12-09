@@ -164,7 +164,7 @@ header h1 a {
   color: #fff;
   line-height: 1.4;
 }
-#player .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+#player .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 #player .toggle {
   display: inline-flex;
   align-items: center;
